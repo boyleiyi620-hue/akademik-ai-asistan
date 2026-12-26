@@ -27,9 +27,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-800 text-sm font-bold text-white" aria-hidden="true">
-              AI
-            </div>
+            <img className="h-10 w-10 rounded-lg object-cover shadow-sm" src="/pwa-192x192.png" alt="" aria-hidden="true" />
             <div>
               <p className="text-lg font-semibold text-slate-900">Akademik AI Asistanı</p>
               <p className="text-xs text-slate-500">Gerçek kaynaklarla sıfırdan taslak · Tarayıcıda çalışır</p>

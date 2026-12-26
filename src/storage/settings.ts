@@ -5,7 +5,7 @@ const KEY = 'aia:settings';
 export const DEFAULT_SETTINGS: AppSettings = {
   provider: 'gemini',
   geminiApiKey: '',
-  geminiModel: 'gemini-1.5-flash',
+  geminiModel: 'gemini-2.5-flash',
   openAiCompatibleBaseUrl: '',
   openAiCompatibleApiKey: '',
   openAiCompatibleModel: '',

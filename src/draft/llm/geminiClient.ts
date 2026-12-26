@@ -28,21 +28,35 @@ export class GeminiClient implements LLMClient {
     }
     const prompt = promptParts.join('\n\n');
 
-    if (options.onToken) {
-      const result = await model.generateContentStream({ contents: [{ role: 'user', parts: [{ text: prompt }] }] });
-      let full = '';
-      for await (const chunk of result.stream) {
-        if (options.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-        const text = chunk.text();
-        if (text) {
-          full += text;
-          options.onToken(text);
+    try {
+      if (options.onToken) {
+        const result = await model.generateContentStream({ contents: [{ role: 'user', parts: [{ text: prompt }] }] });
+        let full = '';
+        for await (const chunk of result.stream) {
+          if (options.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+          const text = chunk.text();
+          if (text) {
+            full += text;
+            options.onToken(text);
+          }
         }
+        return full.trim();
       }
-      return full.trim();
-    }
 
-    const result = await model.generateContent(prompt);
-    return result.response.text().trim();
+      const result = await model.generateContent(prompt);
+      const text = result.response.text().trim();
+      if (!text) throw new Error('Gemini boş yanıt döndürdü; model güvenlik filtresi veya içerik politikası nedeniyle yanıt üretmemiş olabilir.');
+      return text;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
+      const message = error instanceof Error ? error.message : String(error);
+      if (/400|invalid|not found|unsupported|model/i.test(message)) {
+        throw new Error(`Gemini isteği reddetti (400). Ayarlar > Gemini model alanını kontrol edin; önerilen model: gemini-2.5-flash. Ayrıntı: ${message}`);
+      }
+      if (/401|403|api key|permission/i.test(message)) {
+        throw new Error(`Gemini API anahtarı geçersiz veya yetkisiz. Ayarlar'daki anahtarı yenileyin. Ayrıntı: ${message}`);
+      }
+      throw new Error(`Gemini sağlayıcısına ulaşılamadı. Ayrıntı: ${message}`);
+    }
   }
 }
