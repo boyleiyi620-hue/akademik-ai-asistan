@@ -19,8 +19,8 @@ export function SettingsPage() {
           <div className="sm:col-span-2">
             <label className="label" htmlFor="provider">LLM sağlayıcı</label>
             <select id="provider" className="input" value={settings.provider} onChange={(e) => setSettings({ provider: e.target.value as 'gemini' | 'openai-compatible' })}>
-              <option value="gemini">Google Gemini (önerilen)</option>
-              <option value="openai-compatible">OpenAI uyumlu (base URL)</option>
+              <option value="openai-compatible">OpenRouter (ücretsiz modeller)</option>
+              <option value="gemini">Google Gemini</option>
             </select>
           </div>
 
@@ -44,16 +44,17 @@ export function SettingsPage() {
           ) : (
             <>
               <div>
-                <label className="label" htmlFor="oaiBase">Base URL</label>
-                <input id="oaiBase" className="input" value={settings.openAiCompatibleBaseUrl} onChange={(e) => setSettings({ openAiCompatibleBaseUrl: e.target.value })} placeholder="https://api.example.com/v1" />
+                  <label className="label" htmlFor="oaiBase">OpenRouter Base URL</label>
+                  <input id="oaiBase" className="input" value={settings.openAiCompatibleBaseUrl} onChange={(e) => setSettings({ openAiCompatibleBaseUrl: e.target.value })} placeholder="https://openrouter.ai/api/v1" />
               </div>
               <div>
-                <label className="label" htmlFor="oaiKey">API anahtarı</label>
+                  <label className="label" htmlFor="oaiKey">OpenRouter API anahtarı</label>
                 <input id="oaiKey" className="input" type={showKey ? 'text' : 'password'} value={settings.openAiCompatibleApiKey} onChange={(e) => setSettings({ openAiCompatibleApiKey: e.target.value })} placeholder="sk-..." autoComplete="off" />
               </div>
               <div>
                 <label className="label" htmlFor="oaiModel">Model</label>
-                <input id="oaiModel" className="input" value={settings.openAiCompatibleModel} onChange={(e) => setSettings({ openAiCompatibleModel: e.target.value })} placeholder="model-name" />
+                  <input id="oaiModel" className="input" value={settings.openAiCompatibleModel} onChange={(e) => setSettings({ openAiCompatibleModel: e.target.value })} placeholder="openrouter/free" />
+                  <p className="mt-1 text-xs text-slate-500">Ücretsiz yönlendirici: <code>openrouter/free</code>. OpenRouter hesabından ücretsiz API anahtarı oluşturun.</p>
               </div>
               <div className="flex items-end">
                 <button type="button" className="btn-secondary" onClick={() => setShowKey((v) => !v)}>{showKey ? 'Anahtarı gizle' : 'Anahtarı göster'}</button>

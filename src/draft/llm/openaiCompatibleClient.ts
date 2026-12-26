@@ -18,6 +18,8 @@ export class OpenAICompatibleClient implements LLMClient {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${this.apiKey}`,
+        'HTTP-Referer': window.location.origin,
+        'X-Title': 'Akademik AI Asistanı',
       },
       body: JSON.stringify(body),
       signal: options.signal,
@@ -30,7 +32,9 @@ export class OpenAICompatibleClient implements LLMClient {
 
     if (!options.onToken) {
       const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      return data.choices?.[0]?.message?.content?.trim() || '';
+      const text = data.choices?.[0]?.message?.content?.trim() || '';
+      if (!text) throw new Error('OpenRouter boş yanıt döndürdü. Ücretsiz model geçici olarak meşgul olabilir; modeli değiştirip tekrar deneyin.');
+      return text;
     }
 
     // SSE stream
@@ -62,6 +66,8 @@ export class OpenAICompatibleClient implements LLMClient {
         }
       }
     }
-    return full.trim();
+    const text = full.trim();
+    if (!text) throw new Error('OpenRouter boş akış döndürdü. Ücretsiz model geçici olarak meşgul olabilir; tekrar deneyin.');
+    return text;
   }
 }

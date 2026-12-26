@@ -3,12 +3,12 @@ import type { AppSettings } from '../types';
 const KEY = 'aia:settings';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  provider: 'gemini',
+  provider: 'openai-compatible',
   geminiApiKey: '',
   geminiModel: 'gemini-2.5-flash',
-  openAiCompatibleBaseUrl: '',
+  openAiCompatibleBaseUrl: 'https://openrouter.ai/api/v1',
   openAiCompatibleApiKey: '',
-  openAiCompatibleModel: '',
+  openAiCompatibleModel: 'openrouter/free',
   language: 'tr',
   maxResultsPerSource: 10,
   defaultSelectedSources: 10,
@@ -20,7 +20,15 @@ export function loadSettings(): AppSettings {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    const legacyGeminiDefault = parsed.provider === 'gemini'
+      && !parsed.geminiApiKey
+      && !parsed.openAiCompatibleBaseUrl
+      && !parsed.openAiCompatibleModel;
+    return legacyGeminiDefault ? { ...DEFAULT_SETTINGS, ...parsed, ...{
+      provider: 'openai-compatible' as const,
+      openAiCompatibleBaseUrl: DEFAULT_SETTINGS.openAiCompatibleBaseUrl,
+      openAiCompatibleModel: DEFAULT_SETTINGS.openAiCompatibleModel,
+    } } : { ...DEFAULT_SETTINGS, ...parsed };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
